@@ -1,0 +1,32 @@
+{
+  "id": "./",
+  "name": "ระบบบริหารจัดการเทคโนโลยีสารสนเทศ รร.คุรุชนพัฒนา",
+  "short_name": "IT คุรุชน",
+  "description": "ระบบบริหารจัดการเทคโนโลยีสารสนเทศ โรงเรียนคุรุชนพัฒนา",
+  "lang": "th",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#0d6efd",
+  "icons": [
+    {
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ],
+  "related_applications": [
+    {
+      "platform": "webapp",
+      "url": "https://kuruchon.github.io/manifest.webmanifest"
+    }
+  ]
+}

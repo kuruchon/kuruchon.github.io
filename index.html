@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="th">
+   <head>
+      <meta charset="utf-8">
+      <base target="_top">
+      <meta name="viewport" content="width=device-width, initial-scale=1.0">
+      <meta name="theme-color" content="#0d6efd">
+
+      <!-- ไอคอนสำหรับคอมพิวเตอร์และ Android -->
+      <link rel="icon" type="image/png" href="https://kuruchon.github.io/logo_256.png">
+      <link rel="manifest" href="manifest.webmanifest">
+
+      <!-- เพิ่มส่วนนี้สำหรับ iOS (iPhone/iPad) -->
+      <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+      <meta name="apple-mobile-web-app-capable" content="yes">
+      <meta name="mobile-web-app-capable" content="yes">
+      <meta name="apple-mobile-web-app-title" content="IT คุรุชน">
+      <meta name="apple-mobile-web-app-status-bar-style" content="default">
+
+      <title>ระบบบริหารจัดการเทคโนโลยีสารสนเทศ รร.คุรุชนพัฒนา</title>
+
+      <style>
+        /* เพิ่ม margin: 0 เพื่อป้องกันขอบขาวรอบๆ หน้าจอ */
+        body {
+            margin: 0;
+            padding: 0;
+            overflow: hidden;
+        }
+        iframe {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            border: 0;
+        }
+
+        #installBtn {
+            position: fixed;
+            right: 16px;
+            bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+            z-index: 2147483647;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 12px 18px;
+            border: 0;
+            border-radius: 999px;
+            background: #0d6efd;
+            color: #fff;
+            font: 600 15px/1.2 system-ui, -apple-system, "Segoe UI", sans-serif;
+            box-shadow: 0 6px 20px rgba(0, 0, 0, .25);
+            cursor: pointer;
+            -webkit-tap-highlight-color: transparent;
+        }
+        #installBtn[hidden] { display: none; }
+        #installBtn:active { transform: scale(.97); }
+        #installBtn svg { width: 18px; height: 18px; flex: none; }
+
+        #installHelp {
+            position: fixed;
+            inset: 0;
+            z-index: 2147483647;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            background: rgba(0, 0, 0, .5);
+            font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+        }
+        #installHelp[hidden] { display: none; }
+        .help-card {
+            box-sizing: border-box;
+            width: 100%;
+            max-width: 380px;
+            padding: 20px 22px;
+            border-radius: 16px;
+            background: #fff;
+            color: #222;
+            box-shadow: 0 12px 40px rgba(0, 0, 0, .3);
+        }
+        .help-card h3 { margin: 0 0 12px; font-size: 18px; }
+        .help-card ol { margin: 0; padding-left: 20px; font-size: 15px; line-height: 1.7; }
+        .help-card .note { margin: 12px 0 0; font-size: 13px; line-height: 1.5; color: #666; }
+        #installHelpClose {
+            width: 100%;
+            margin-top: 16px;
+            padding: 11px;
+            border: 0;
+            border-radius: 10px;
+            background: #0d6efd;
+            color: #fff;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+      </style>
+   </head>
+   <body>
+      <iframe src="https://script.google.com/macros/s/AKfycbz8IDqxUMRxJb9vyBCioxujYzgs7RdW3ZSiG_vUfWPZEorGj-0R3LypKiOJT7539dtn/exec"></iframe>
+
+      <button id="installBtn" type="button" hidden aria-label="ติดตั้งแอป">
+         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 3v12"/>
+            <path d="M7 10l5 5 5-5"/>
+            <path d="M5 21h14"/>
+         </svg>
+         <span>ติดตั้งแอป</span>
+      </button>
+
+      <div id="installHelp" hidden role="dialog" aria-modal="true" aria-labelledby="installHelpTitle">
+         <div class="help-card">
+            <h3 id="installHelpTitle">ติดตั้งแอป</h3>
+            <div id="installHelpBody"></div>
+            <button id="installHelpClose" type="button">ปิด</button>
+         </div>
+      </div>
+
+      <script>
+      (function () {
+        var btn = document.getElementById('installBtn');
+        var help = document.getElementById('installHelp');
+        var helpTitle = document.getElementById('installHelpTitle');
+        var helpBody = document.getElementById('installHelpBody');
+        var helpClose = document.getElementById('installHelpClose');
+
+        var deferredPrompt = null;
+        var installed = false;
+
+        function isStandalone() {
+          return (window.matchMedia && (
+              window.matchMedia('(display-mode: standalone)').matches ||
+              window.matchMedia('(display-mode: fullscreen)').matches ||
+              window.matchMedia('(display-mode: minimal-ui)').matches ||
+              window.matchMedia('(display-mode: window-controls-overlay)').matches)) ||
+            window.navigator.standalone === true;
+        }
+
+        var ua = navigator.userAgent || '';
+        var isIOS = /iPad|iPhone|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+        var isMacSafari = /Macintosh/.test(ua) && /Safari\//.test(ua) && !/Chrome|Chromium|CriOS|Edg|OPR|Firefox|FxiOS|Android/.test(ua);
+        var isInApp = /Line\/|FBAN|FBAV|FB_IAB|Instagram|Messenger|MicroMessenger|TikTok/i.test(ua);
+
+        function closeHelp() {
+          help.hidden = true;
+        }
+
+        function updateButton() {
+          var show = !installed && !isStandalone() && (!!deferredPrompt || isIOS || isMacSafari);
+          btn.hidden = !show;
+          if (!show) closeHelp();
+        }
+
+        function checkRelatedInstalled() {
+          return new Promise(function (resolve) {
+            if (!navigator.getInstalledRelatedApps) return resolve(false);
+            try {
+              navigator.getInstalledRelatedApps().then(function (apps) {
+                resolve(!!(apps && apps.length));
+              }).catch(function () { resolve(false); });
+            } catch (e) { resolve(false); }
+          });
+        }
+
+        function openHelp() {
+          if (isIOS) {
+            helpTitle.textContent = 'ติดตั้งบน iPhone / iPad';
+            helpBody.innerHTML =
+              '<ol>' +
+                '<li>แตะปุ่ม <b>แชร์</b> (ไอคอนสี่เหลี่ยมมีลูกศรชี้ขึ้น) ใน Safari</li>' +
+                '<li>เลื่อนลงแล้วเลือก <b>เพิ่มไปยังหน้าจอโฮม</b> (Add to Home Screen)</li>' +
+                '<li>แตะ <b>เพิ่ม</b> ที่มุมขวาบน</li>' +
+              '</ol>' +
+              (isInApp ? '<p class="note">ขณะนี้คุณเปิดลิงก์จากแอปอื่น หากไม่พบปุ่มแชร์ ให้เปิดหน้านี้ใน Safari หรือ Chrome ก่อนครับ</p>' : '');
+          } else if (isMacSafari) {
+            helpTitle.textContent = 'ติดตั้งบน Mac';
+            helpBody.innerHTML =
+              '<ol>' +
+                '<li>ใน Safari คลิกเมนู <b>ไฟล์ (File)</b> → <b>เพิ่มไปยัง Dock (Add to Dock)</b></li>' +
+                '<li>คลิก <b>เพิ่ม (Add)</b></li>' +
+              '</ol>' +
+              '<p class="note">ต้องใช้ macOS Sonoma (14) ขึ้นไป หากไม่พบเมนูนี้ กรุณาอัปเดตระบบหรือใช้ Chrome / Edge แทนครับ</p>';
+          } else {
+            return;
+          }
+          help.hidden = false;
+        }
+
+        window.addEventListener('beforeinstallprompt', function (e) {
+          e.preventDefault();
+          checkRelatedInstalled().then(function (has) {
+            if (has) {
+              installed = true;
+              updateButton();
+              return;
+            }
+            deferredPrompt = e;
+            updateButton();
+          });
+        });
+
+        window.addEventListener('appinstalled', function () {
+          installed = true;
+          deferredPrompt = null;
+          updateButton();
+        });
+
+        if (window.matchMedia) {
+          var mq = window.matchMedia('(display-mode: standalone)');
+          var onModeChange = function () {
+            if (isStandalone()) {
+              installed = true;
+              updateButton();
+            }
+          };
+          if (mq.addEventListener) mq.addEventListener('change', onModeChange);
+          else if (mq.addListener) mq.addListener(onModeChange);
+        }
+
+        btn.addEventListener('click', function () {
+          if (deferredPrompt) {
+            var evt = deferredPrompt;
+            deferredPrompt = null;
+            evt.prompt();
+            evt.userChoice.then(function (choice) {
+              if (choice && choice.outcome === 'accepted') installed = true;
+              updateButton();
+            }).catch(function () { updateButton(); });
+          } else {
+            openHelp();
+          }
+        });
+
+        helpClose.addEventListener('click', closeHelp);
+        help.addEventListener('click', function (e) {
+          if (e.target === help) closeHelp();
+        });
+        document.addEventListener('keydown', function (e) {
+          if (e.key === 'Escape' && !help.hidden) closeHelp();
+        });
+
+        installed = isStandalone();
+        if (!installed) {
+          checkRelatedInstalled().then(function (has) {
+            if (has) installed = true;
+            updateButton();
+          });
+        }
+        updateButton();
+
+        if ('serviceWorker' in navigator) {
+          window.addEventListener('load', function () {
+            navigator.serviceWorker.register('./sw.js').catch(function () {});
+          });
+        }
+      })();
+      </script>
+   </body>
+</html>
